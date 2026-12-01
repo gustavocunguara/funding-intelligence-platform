@@ -50,5 +50,8 @@ Para `main` e `develop`:
   `VPS_SSH_KEY`, `VPS_HOST`.
 - Settings → Environments → `production` com *Required reviewers* (Fase 4).
 
-## 7. Validar
+## 7. Executar a CI manualmente
+Actions → *Backend CI* / *Frontend CI* → *Run workflow* (útil após alterações fora das pastas filtradas).
+
+## 8. Validar
 Abrir um PR de teste a partir de `feature/...` para `develop` e confirmar que todos os workflows ficam verdes.
