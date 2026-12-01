@@ -4,6 +4,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 
 ## [Unreleased]
 
+### Changed
+- Workflows Backend CI e Frontend CI podem ser executados manualmente (`workflow_dispatch`).
+
 ### Added
 - Estrutura inicial do repositório (Fase 0 — Fundações).
 - Backend FastAPI com endpoint `/health`, configuração por variáveis de ambiente e migração Alembic baseline (vazia).
