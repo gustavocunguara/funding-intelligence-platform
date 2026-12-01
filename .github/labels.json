@@ -1,0 +1,16 @@
+[
+  {"name": "enhancement", "color": "a2eeef", "description": "Nova funcionalidade"},
+  {"name": "bug", "color": "d73a4a", "description": "Erro"},
+  {"name": "documentation", "color": "0075ca", "description": "Documentação"},
+  {"name": "security", "color": "b60205", "description": "Segurança"},
+  {"name": "database", "color": "5319e7", "description": "Base de dados / migrações"},
+  {"name": "frontend", "color": "1d76db", "description": "Frontend"},
+  {"name": "backend", "color": "0e8a16", "description": "Backend"},
+  {"name": "ai", "color": "fbca04", "description": "AI gateway / modelos"},
+  {"name": "infrastructure", "color": "c5def5", "description": "CI/CD, Docker, VPS"},
+  {"name": "tech-debt", "color": "e4e669", "description": "Dívida técnica"},
+  {"name": "dependencies", "color": "ededed", "description": "Actualização de dependências"},
+  {"name": "priority-high", "color": "b60205", "description": "Prioridade alta"},
+  {"name": "priority-medium", "color": "fbca04", "description": "Prioridade média"},
+  {"name": "priority-low", "color": "0e8a16", "description": "Prioridade baixa"}
+]

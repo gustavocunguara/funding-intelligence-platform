@@ -1,0 +1,17 @@
+name: Funcionalidade
+description: Propor uma nova funcionalidade
+labels: [enhancement]
+body:
+  - type: textarea
+    id: objective
+    attributes: { label: "Objectivo", description: "Que problema resolve?" }
+    validations: { required: true }
+  - type: textarea
+    id: criteria
+    attributes: { label: "Critérios de aceitação" }
+    validations: { required: true }
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Fase
+      options: ["Fase 0 - Fundações", "Fase 1 - Identidade e tenants", "Fase 2 - Funding intelligence", "Fase 3 - AI gateway", "Fase 4 - CD e produção"]

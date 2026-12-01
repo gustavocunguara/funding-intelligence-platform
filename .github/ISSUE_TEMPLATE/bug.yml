@@ -1,0 +1,18 @@
+name: Bug
+description: Reportar um erro
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: "O que aconteceu?" }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: "Passos para reproduzir" }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: "Comportamento esperado" }
+  - type: markdown
+    attributes:
+      value: "⚠️ Não colar credenciais, tokens ou dados pessoais. Vulnerabilidades de segurança: ver SECURITY.md."
