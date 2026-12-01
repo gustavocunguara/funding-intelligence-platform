@@ -4,6 +4,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 
 ## [Unreleased]
 
+### Fixed
+- Imports não usados na migração baseline (falhava `ruff check` na CI).
+- Novas migrações Alembic passam automaticamente por `ruff check --fix` e `ruff format` (post-write hooks).
+
 ### Changed
 - Workflows Backend CI e Frontend CI podem ser executados manualmente (`workflow_dispatch`).
 
