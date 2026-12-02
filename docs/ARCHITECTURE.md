@@ -17,8 +17,8 @@
 | Backend API (`backend/app`) | Implementado: `/health` | FastAPI, app factory em `app/main.py`, config em `app/core/config.py` |
 | Base de dados | Implementado: baseline vazia | PostgreSQL 16, migrações Alembic com naming convention estável |
 | Frontend (`frontend/`) | Implementado: placeholder | SPA React; comunica com a API via `VITE_API_URL` |
-| Autenticação | Planeado (Fase 1) | Ver ADR-005 (pendente) |
-| Organizações / multi-tenant | Planeado (Fase 1) | Isolamento por `organization_id` (ADR-004) |
+| Autenticação | Implementado | Cookie httpOnly com JWT; Argon2; rate limit de login (ADR-006) |
+| Organizações / multi-tenant | Implementado | `X-Organization-Id` + verificação de pertença em `app/api/deps.py` (ADR-004) |
 | Funding intelligence | Planeado (Fase 2) | Ingestão e matching de oportunidades |
 | AI Gateway | Planeado (Fase 3) | Camada única de acesso a LLMs: chaves, quotas por tenant, logging, custos |
 
@@ -35,3 +35,18 @@
 Modelo *shared database, shared schema*: cada linha de negócio pertence a uma `organization`.
 O tenant activo é derivado do utilizador autenticado (nunca de um parâmetro livre do cliente) e aplicado em
 todas as queries. Defesa em profundidade com Row-Level Security do PostgreSQL será avaliada na Fase 1.
+
+### Implementação actual
+
+- `app/api/deps.py::get_tenant` resolve a organização a partir do cabeçalho `X-Organization-Id` e
+  **verifica a pertença** do utilizador autenticado; devolve 404 a não-membros (não revela se o id existe).
+- Tabelas de tenant usam `TenantMixin` (`organization_id` NOT NULL, FK, índice).
+- Papéis: `owner` > `admin` > `member`. Só `owner` cria/remove donos; tem de existir sempre ≥1 dono.
+- Testes de isolamento em `backend/tests/test_organizations.py`.
+
+## Autenticação
+
+- Sessão: JWT HS256 assinado com `FIP_SECRET_KEY`, em cookie `fip_session` (httpOnly, SameSite=Lax,
+  `Secure` em produção). Frontend e API servidos na mesma origem (`/api`), por isso não há tokens em JS.
+- CSRF: mitigado por SameSite=Lax + API só aceita JSON. Reavaliar se a API for servida noutro domínio.
+- Em produção a app recusa arrancar sem `FIP_SECRET_KEY` forte; `/api/docs` fica desactivado.

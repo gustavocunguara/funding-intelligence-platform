@@ -23,6 +23,18 @@ jobs:
   quality:
     name: Lint, format, types, tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: fip
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: fip_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fip" --health-interval 5s --health-retries 10
+    env:
+      FIP_TEST_DATABASE_URL: postgresql+psycopg://fip:ci-only-password@localhost:5432/fip_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
