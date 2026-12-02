@@ -22,7 +22,7 @@ router = APIRouter(prefix="/api/organizations", tags=["organizations"])
 @router.post("", response_model=MembershipOut, status_code=status.HTTP_201_CREATED)
 def create_org(payload: OrganizationUpdate, user: CurrentUser, db: DbSession) -> MembershipOut:
     if not payload.name:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Nome obrigatório")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Nome obrigatório")
     org = create_organization(db, user, payload.name)
     db.commit()
     return MembershipOut(organization_id=org.id, organization_name=org.name, role="owner")

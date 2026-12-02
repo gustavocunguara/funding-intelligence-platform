@@ -68,7 +68,7 @@ def register(payload: RegisterRequest, response: Response, db: DbSession) -> MeO
     elif joined == 0:
         db.rollback()
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             "Indique o nome da organização (não existe nenhum convite para este email)",
         )
     db.commit()

@@ -77,3 +77,24 @@ def make_user() -> Callable[..., tuple[TestClient, str]]:
         return c, me["memberships"][0]["organization_id"]
 
     return _make
+
+
+@pytest.fixture
+def superuser_client() -> TestClient:
+    from app.core.security import hash_password
+    from app.models import User
+
+    with TestingSession() as s:
+        s.add(
+            User(
+                email="root@x.org",
+                full_name="Root",
+                password_hash=hash_password("senha-segura-123"),
+                is_superuser=True,
+            )
+        )
+        s.commit()
+    c = TestClient(app)
+    r = c.post("/api/auth/login", json={"email": "root@x.org", "password": "senha-segura-123"})
+    assert r.status_code == 200
+    return c

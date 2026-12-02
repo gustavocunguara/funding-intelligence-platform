@@ -4,6 +4,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 
 ## [Unreleased]
 
+### Added — Funding intelligence
+- Catálogo global de oportunidades de financiamento (curado por administradores da plataforma):
+  CRUD em `/api/admin/opportunities` e importação CSV em `/api/admin/opportunities-import`.
+- Matching transparente organização ↔ oportunidade (país, tipo de organização, sectores, prazo), com
+  pontuação 0–100, razões e avisos (`app/services/matching.py`).
+- `GET /api/opportunities` (pesquisa, filtros, ordenação por pontuação ou prazo), `GET /api/opportunities/{id}`.
+- Pipeline de candidaturas por organização (`PUT/DELETE /api/opportunities/{id}/tracking`, `GET /api/pipeline`).
+- `GET /api/dashboard` com elegíveis, prazos próximos, melhores matches e contagens do pipeline.
+- `GET /api/admin/stats`. Modelo de CSV em `backend/data/opportunities_template.csv`.
+- Migração `funding opportunities and tracking`.
+
 ### Added — Identidade e organizações
 - Registo, login e logout com sessão em cookie httpOnly (JWT HS256, SameSite=Lax); passwords com Argon2.
 - Limite de tentativas de login (em memória, por IP+email).

@@ -3,7 +3,7 @@
 Plataforma multi-tenant de inteligência de financiamento: organizações registam-se, gerem a sua equipa e
 recebem oportunidades de financiamento (grants, concursos, linhas de crédito) analisadas com apoio de IA.
 
-> **Estado:** Fase 1 em curso — autenticação e organizações multi-tenant implementadas no backend.
+> **Estado:** backend com autenticação, organizações multi-tenant, catálogo de oportunidades, matching e pipeline.
 
 ## Stack
 

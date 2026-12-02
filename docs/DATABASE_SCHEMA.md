@@ -8,6 +8,7 @@
 |---|---|
 | `44581e10e617` baseline | Vazia. Ponto de partida do histórico de migrações. |
 | `dea8f76bcedf` identity and organizations | `users`, `organizations`, `memberships`, `invitations` |
+| `a3ba69dd3bf7` funding opportunities and tracking | `funding_opportunities`, `opportunity_trackings` |
 
 ### Tabelas
 
@@ -17,6 +18,12 @@
 | `organizations` | É o tenant | `name`, `country` (ISO-2), `org_type`, `sectors` (JSON, vocabulário em `app/core/taxonomy.py`), `description`, `website` |
 | `memberships` | Sim | `organization_id`, `user_id`, `role` (owner/admin/member); UNIQUE(organization_id, user_id) |
 | `invitations` | Sim | `organization_id`, `email`, `role`, `invited_by_id`; UNIQUE(organization_id, email) |
+| `funding_opportunities` | **Não (catálogo global, informação pública)** | `title`, `funder`, `summary`, `description`, `url`, `funding_type`, `countries`/`sectors`/`eligible_org_types` (JSON; vazio = sem restrição), `amount_min/max`, `currency`, `deadline` (NULL = contínuo), `is_published`, `source` |
+| `opportunity_trackings` | Sim | `organization_id`, `opportunity_id`, `status` (interested/preparing/submitted/won/lost/discarded), `notes`; UNIQUE(organization_id, opportunity_id) |
+
+> Excepção documentada à regra multi-tenant: `funding_opportunities` é informação pública partilhada por todos
+> os tenants e só é escrita por superusers. Tudo o que uma organização produz sobre uma oportunidade
+> (pipeline, notas, análises de IA) é tenant data.
 
 ## Convenções
 
