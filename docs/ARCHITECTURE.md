@@ -19,7 +19,7 @@
 | Frontend (`frontend/`) | Implementado: placeholder | SPA React; comunica com a API via `VITE_API_URL` |
 | Autenticação | Implementado | Cookie httpOnly com JWT; Argon2; rate limit de login (ADR-006) |
 | Organizações / multi-tenant | Implementado | `X-Organization-Id` + verificação de pertença em `app/api/deps.py` (ADR-004) |
-| Funding intelligence | Planeado (Fase 2) | Ingestão e matching de oportunidades |
+| Funding intelligence | Implementado (MVP) | Catálogo curado + import CSV, matching por regras, pipeline por organização |
 | AI Gateway | Planeado (Fase 3) | Camada única de acesso a LLMs: chaves, quotas por tenant, logging, custos |
 
 ## Camadas do backend (convenção)
@@ -50,3 +50,12 @@ todas as queries. Defesa em profundidade com Row-Level Security do PostgreSQL se
   `Secure` em produção). Frontend e API servidos na mesma origem (`/api`), por isso não há tokens em JS.
 - CSRF: mitigado por SameSite=Lax + API só aceita JSON. Reavaliar se a API for servida noutro domínio.
 - Em produção a app recusa arrancar sem `FIP_SECRET_KEY` forte; `/api/docs` fica desactivado.
+
+## Funding intelligence
+
+- **Catálogo global** curado por superusers (manual ou CSV). Ingestão automática de fontes externas: fase futura.
+- **Matching por regras** (`app/services/matching.py`): país (30), tipo de organização (20), sectores (50),
+  prazo. Restrições não cumpridas tornam a oportunidade não elegível (pontuação ≤ 20). Cada ponto tem uma razão
+  legível — explicável ao utilizador.
+- Listagem e matching calculados em memória sobre as oportunidades abertas: adequado até alguns milhares de
+  registos; passar para SQL/cache quando o catálogo crescer.

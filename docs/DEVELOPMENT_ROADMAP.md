@@ -16,9 +16,11 @@
 - [ ] Frontend: login, selecção de organização
 
 ## Fase 2 — Funding intelligence
-- [ ] `feature/funding-intelligence` — modelo de oportunidades, fontes, ingestão
-- [ ] Perfil da organização e matching
-- [ ] Pesquisa, filtros, alertas
+- [x] Modelo de oportunidades, CRUD admin, importação CSV
+- [x] Perfil da organização e matching explicável
+- [x] Pesquisa, filtros, pipeline, dashboard
+- [ ] Ingestão automática de fontes externas
+- [ ] Alertas por email
 
 ## Fase 3 — AI Gateway
 - [ ] `feature/ai-gateway` — abstracção de fornecedores LLM, chaves via secrets
