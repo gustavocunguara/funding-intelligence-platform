@@ -119,3 +119,11 @@ def test_admin_cannot_promote_to_owner(make_user: MakeUser) -> None:
 
 def test_taxonomy_public(client: TestClient) -> None:
     assert "health" in client.get("/api/taxonomy").json()["sectors"]
+
+
+def test_website_can_be_cleared_but_name_cannot(make_user: MakeUser) -> None:
+    c, org = make_user("w@x.org")
+    c.patch("/api/organizations/current", headers=h(org), json={"website": "https://a.org"})
+    r = c.patch("/api/organizations/current", headers=h(org), json={"website": None, "name": None})
+    assert r.status_code == 200
+    assert r.json()["website"] is None and r.json()["name"] == "Org"
