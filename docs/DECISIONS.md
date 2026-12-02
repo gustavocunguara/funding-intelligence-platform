@@ -44,3 +44,14 @@ Envio automático de emails e verificação de email: fase futura.
 SDK oficial `anthropic`, modelo `claude-opus-5-5` por omissão. Tudo passa por `ai_gateway.py` para poder trocar
 de modelo/fornecedor, aplicar quotas e medir custos num só sítio. Custo estimado por análise: alguns cêntimos
 de USD (depende do tamanho do edital) — controlado pela quota mensal.
+
+## ADR-009 — Área de superadministração com leitura entre tenants e auditoria — *Proposta*
+Os superadministradores (operadores da plataforma, `users.is_superuser`) têm uma área própria em `/admin` que
+**não exige pertencer a uma organização**. É o único sítio onde dados de vários tenants são lidos em conjunto
+(lista de utilizadores e organizações, contagens, membros), para suporte e supervisão.
+**Regras:** todos os endpoints dependem de `Superuser`; a vista de organizações é só de leitura (perfil e equipa
+são geridos pelos administradores da própria organização); toda a alteração (contas, palavras-passe, catálogo)
+grava um evento em `admin_audit_events` na mesma transacção; um superadmin não altera a própria conta e tem de
+existir sempre ≥1 superadmin activo. Desactivar uma conta corta as sessões existentes de imediato.
+**Fora de âmbito:** ver o conteúdo do pipeline/notas e análises de IA de cada organização (só contagens).
+

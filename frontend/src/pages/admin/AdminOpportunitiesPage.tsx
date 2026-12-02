@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { api } from '../lib/api'
-import { useAuth } from '../lib/auth'
-import { formatDate } from '../lib/labels'
-import type { Opportunity } from '../lib/types'
-import { useApi } from '../lib/useApi'
-import { ErrorBox, Loading } from '../components/ui'
+import { api } from '../../lib/api'
+import { useAuth } from '../../lib/auth'
+import { formatDate } from '../../lib/labels'
+import type { Opportunity } from '../../lib/types'
+import { useApi } from '../../lib/useApi'
+import { ErrorBox, Loading } from '../../components/ui'
 
 const splitList = (v: FormDataEntryValue | null) =>
   String(v ?? '')
@@ -295,34 +295,21 @@ function CsvImport({ onDone }: { onDone: () => void }) {
   )
 }
 
-export function AdminPage() {
-  const stats = useApi<Record<string, number>>('/admin/stats')
+export function AdminOpportunitiesPage() {
   const list = useApi<Opportunity[]>('/admin/opportunities')
   const [editing, setEditing] = useState<Opportunity | 'new' | null>(null)
   const done = () => {
     setEditing(null)
     list.reload()
-    stats.reload()
   }
 
   return (
     <div className="stack">
-      <h1>Administração da plataforma</h1>
-      {stats.data && (
-        <div className="stats">
-          {[
-            ['users', 'Utilizadores'],
-            ['organizations', 'Organizações'],
-            ['opportunities', 'Oportunidades'],
-            ['trackings', 'Itens em pipelines'],
-          ].map(([k, l]) => (
-            <div key={k} className="stat">
-              <span className="stat-value">{stats.data?.[k] ?? 0}</span>
-              <span className="stat-label">{l}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      <h1>Catálogo de oportunidades</h1>
+      <p className="muted">
+        Oportunidades globais, visíveis a todas as organizações quando
+        publicadas.
+      </p>
       {editing ? (
         <OpportunityForm
           initial={editing === 'new' ? null : editing}

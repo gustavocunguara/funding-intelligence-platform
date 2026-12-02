@@ -11,6 +11,22 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 - Tipografia de títulos Bricolage Grotesque (instalada com o projecto via `@fontsource-variable`, sem pedidos a
   servidores externos). Adapta-se a telemóvel, modo escuro e movimento reduzido.
 
+### Added — Superadministração
+- Área `/admin` com layout próprio (menu lateral, funciona em telemóvel) que **não exige organização**: um
+  superadmin criado com `create-superuser` entra directamente nela (antes ficava preso no ecrã "sem organização").
+- **Visão geral:** utilizadores, registos e acessos recentes, organizações (perfil completo), oportunidades abertas,
+  pipeline de todas as organizações, candidaturas submetidas/ganhas, uso de IA no mês.
+- **Utilizadores:** pesquisa, organizações e papéis, último acesso; activar/desactivar (corta a sessão de imediato),
+  dar/retirar superadmin, definir nova palavra-passe. Protecções: não altera a própria conta; tem de existir sempre
+  um superadmin activo.
+- **Organizações:** lista com membros, pipeline e uso de IA; detalhe só de leitura (perfil, equipa, convites
+  pendentes, pipeline por estado).
+- **Oportunidades:** o catálogo (formulário e importação CSV) passou para dentro desta área.
+- **Registo de actividade:** todas as acções dos superadmins (contas, palavras-passe, catálogo) ficam registadas
+  (tabela `admin_audit_events`, migração `d354c4b086c3`).
+- API: `GET /api/admin/overview`, `GET/PATCH /api/admin/users`, `POST /api/admin/users/{id}/password`,
+  `GET /api/admin/organizations[/{id}]`, `GET /api/admin/audit`.
+
 ### Fixed
 - `docker compose` local: portas configuráveis no `.env` (`FRONTEND_PORT`, `BACKEND_PORT`, `DB_PORT`) para evitar
   `port is already allocated`; a API e a base de dados só ficam acessíveis a partir do próprio computador

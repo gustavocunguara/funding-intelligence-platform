@@ -15,7 +15,15 @@ import { OpportunitiesPage } from './pages/OpportunitiesPage'
 import { OpportunityDetailPage } from './pages/OpportunityDetailPage'
 import { PipelinePage } from './pages/PipelinePage'
 import { OrganizationPage } from './pages/OrganizationPage'
-import { AdminPage } from './pages/AdminPage'
+import { AdminLayout } from './pages/admin/AdminLayout'
+import { AdminOverviewPage } from './pages/admin/AdminOverviewPage'
+import { AdminUsersPage } from './pages/admin/AdminUsersPage'
+import {
+  AdminOrganizationDetailPage,
+  AdminOrganizationsPage,
+} from './pages/admin/AdminOrganizationsPage'
+import { AdminOpportunitiesPage } from './pages/admin/AdminOpportunitiesPage'
+import { AdminAuditPage } from './pages/admin/AdminAuditPage'
 import { NoOrganizationPage } from './pages/NoOrganizationPage'
 import { LandingPage } from './pages/LandingPage'
 
@@ -29,7 +37,22 @@ function RequireAuth({ children }: { children: ReactNode }) {
     ) : (
       <Navigate to="/login" replace state={{ from: location }} />
     )
-  if (!current) return <NoOrganizationPage />
+  if (!current)
+    return me.user.is_superuser ? (
+      <Navigate to="/admin" replace />
+    ) : (
+      <NoOrganizationPage />
+    )
+  return children
+}
+
+/** Superadmin area: requires a superuser but NOT an organization. */
+function RequireSuperuser({ children }: { children: ReactNode }) {
+  const { me, loading } = useAuth()
+  const location = useLocation()
+  if (loading) return <Loading />
+  if (!me) return <Navigate to="/login" replace state={{ from: location }} />
+  if (!me.user.is_superuser) return <Navigate to="/" replace />
   return children
 }
 
@@ -55,9 +78,27 @@ function ArrivalGate({
 }
 
 export function AppRoutes() {
-  const { me } = useAuth()
   return (
     <Routes>
+      <Route
+        path="/admin"
+        element={
+          <RequireSuperuser>
+            <AdminLayout />
+          </RequireSuperuser>
+        }
+      >
+        <Route index element={<AdminOverviewPage />} />
+        <Route path="users" element={<AdminUsersPage />} />
+        <Route path="organizations" element={<AdminOrganizationsPage />} />
+        <Route
+          path="organizations/:id"
+          element={<AdminOrganizationDetailPage />}
+        />
+        <Route path="opportunities" element={<AdminOpportunitiesPage />} />
+        <Route path="audit" element={<AdminAuditPage />} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
+      </Route>
       <Route
         path="/login"
         element={
@@ -86,9 +127,6 @@ export function AppRoutes() {
         <Route path="opportunities/:id" element={<OpportunityDetailPage />} />
         <Route path="pipeline" element={<PipelinePage />} />
         <Route path="organization" element={<OrganizationPage />} />
-        {me?.user.is_superuser && (
-          <Route path="admin" element={<AdminPage />} />
-        )}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

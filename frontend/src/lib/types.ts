@@ -104,3 +104,74 @@ export interface Taxonomy {
   org_types: Record<string, string>
   funding_types: Record<string, string>
 }
+
+// --- Superadmin ---
+export interface AdminOverview {
+  users: number
+  active_users: number
+  superusers: number
+  organizations: number
+  organizations_with_complete_profile: number
+  opportunities: number
+  open_opportunities: number
+  trackings: number
+  pipeline_by_status: Record<string, number>
+  signups_last_7_days: number
+  signups_last_30_days: number
+  active_users_last_7_days: number
+  ai_analyses_this_month: number
+  ai_tokens_this_month: number
+}
+export interface AdminUser {
+  id: string
+  email: string
+  full_name: string
+  is_active: boolean
+  is_superuser: boolean
+  created_at: string
+  last_login_at: string | null
+  memberships: {
+    organization_id: string
+    organization_name: string
+    role: Role
+  }[]
+}
+export interface AdminOrg {
+  id: string
+  name: string
+  country: string
+  org_type: string
+  sectors: string[]
+  profile_complete: boolean
+  member_count: number
+  tracking_count: number
+  ai_analyses_this_month: number
+  created_at: string
+}
+export interface AdminOrgDetail extends AdminOrg {
+  description: string
+  website: string | null
+  members: {
+    user_id: string
+    email: string
+    full_name: string
+    role: Role
+    is_active: boolean
+  }[]
+  pending_invitations: number
+  pipeline_by_status: Record<string, number>
+}
+export interface Page<T> {
+  total: number
+  items: T[]
+}
+export interface AuditEvent {
+  id: string
+  created_at: string
+  actor_email: string
+  action: string
+  target_type: string
+  target_id: string | null
+  summary: string
+  details: Record<string, unknown>
+}
