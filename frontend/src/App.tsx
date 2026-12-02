@@ -17,12 +17,18 @@ import { PipelinePage } from './pages/PipelinePage'
 import { OrganizationPage } from './pages/OrganizationPage'
 import { AdminPage } from './pages/AdminPage'
 import { NoOrganizationPage } from './pages/NoOrganizationPage'
+import { LandingPage } from './pages/LandingPage'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { me, loading, current } = useAuth()
   const location = useLocation()
   if (loading) return <Loading />
-  if (!me) return <Navigate to="/login" replace state={{ from: location }} />
+  if (!me)
+    return location.pathname === '/' ? (
+      <LandingPage />
+    ) : (
+      <Navigate to="/login" replace state={{ from: location }} />
+    )
   if (!current) return <NoOrganizationPage />
   return children
 }

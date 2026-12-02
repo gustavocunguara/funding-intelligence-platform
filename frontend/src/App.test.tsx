@@ -58,7 +58,7 @@ afterEach(() => {
 })
 
 describe('App', () => {
-  it('redirects anonymous users to login and logs in', async () => {
+  it('shows the landing page to visitors and leads to login', async () => {
     let loggedIn = false
     mockApi({
       'GET /api/taxonomy': taxonomy,
@@ -71,6 +71,12 @@ describe('App', () => {
       'GET /api/dashboard': dashboard,
     })
     render(<App />)
+    expect(
+      await screen.findByRole('heading', {
+        name: /O financiamento certo para a sua organização/,
+      }),
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getAllByRole('link', { name: 'Entrar' })[0])
     expect(
       await screen.findByRole('heading', { name: 'Entrar' }),
     ).toBeInTheDocument()
@@ -151,5 +157,17 @@ describe('App', () => {
       invitation_token: 'tok-123',
       organization_name: null,
     })
+  })
+
+  it('still sends visitors of private pages to login', async () => {
+    mockApi({
+      'GET /api/taxonomy': taxonomy,
+      'GET /api/auth/me': new Response('{"detail":"x"}', { status: 401 }),
+    })
+    window.history.pushState({}, '', '/pipeline')
+    render(<App />)
+    expect(
+      await screen.findByRole('heading', { name: 'Entrar' }),
+    ).toBeInTheDocument()
   })
 })

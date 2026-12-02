@@ -4,6 +4,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 
 ## [Unreleased]
 
+### Added — Landing page
+- Página pública em `/` para visitantes: o que a plataforma faz, exemplo de recomendação com as razões e o prazo,
+  como funciona (3 passos), para quem é, o que encontra e convite para criar conta. Utilizadores com sessão vão
+  directamente para o painel; páginas privadas continuam a levar ao login.
+- Tipografia de títulos Bricolage Grotesque (instalada com o projecto via `@fontsource-variable`, sem pedidos a
+  servidores externos). Adapta-se a telemóvel, modo escuro e movimento reduzido.
+
 ### Added — Testes locais
 - Guia [docs/LOCAL_TESTING.md](docs/LOCAL_TESTING.md): testar no próprio computador com Docker Desktop, sem custos,
   e partilha opcional com testadores via Cloudflare Quick Tunnel.
