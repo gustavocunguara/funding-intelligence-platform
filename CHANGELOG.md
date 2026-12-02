@@ -4,6 +4,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 
 ## [Unreleased]
 
+### Added — Testes locais
+- Guia [docs/LOCAL_TESTING.md](docs/LOCAL_TESTING.md): testar no próprio computador com Docker Desktop, sem custos,
+  e partilha opcional com testadores via Cloudflare Quick Tunnel.
+- `backend/data/demo_opportunities.csv` (8 oportunidades fictícias `[DEMO]`) e `python -m app.cli import-csv`.
+
+### Fixed
+- `docker compose up` local não criava as tabelas: o backend passa a correr `alembic upgrade head` ao arrancar.
+
 ### Security
 - **Convites por link secreto.** Antes, qualquer pessoa que criasse conta com um email convidado entrava na
   organização (os emails não são verificados). Agora o convite gera um link pessoal (token guardado só como
