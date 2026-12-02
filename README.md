@@ -31,6 +31,9 @@ docker-compose.yml  Ambiente local (db + backend + frontend)
 
 ## Arranque local
 
+> **Só quer experimentar a plataforma?** Siga o guia passo a passo [docs/LOCAL_TESTING.md](docs/LOCAL_TESTING.md)
+> (Docker Desktop, dados de demonstração, sem custos).
+
 Pré-requisitos: Python 3.12+, Node 22+, PostgreSQL 16 (ou Docker).
 
 ```bash
@@ -53,6 +56,7 @@ alembic upgrade head
 uvicorn app.main:app --reload        # http://localhost:8000/api/docs
 python -m app.cli create-superuser --email admin@exemplo.org   # administrador da plataforma
 python -m app.cli reset-password --email pessoa@exemplo.org     # repor palavra-passe
+python -m app.cli import-csv data/demo_opportunities.csv        # dados de demonstração
 ```
 
 **Sem Docker — frontend:**
@@ -93,6 +97,7 @@ Detalhes em [`CLAUDE.md`](CLAUDE.md) e [`docs/GITHUB_SETUP.md`](docs/GITHUB_SETU
 - [Schema da base de dados](docs/DATABASE_SCHEMA.md)
 - [Roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [Decisões (ADR)](docs/DECISIONS.md)
+- [Testar localmente (sem custos)](docs/LOCAL_TESTING.md)
 - [Deploy](docs/DEPLOYMENT.md)
 - [Configuração do repositório GitHub](docs/GITHUB_SETUP.md)
 - [Segurança](SECURITY.md) · [Changelog](CHANGELOG.md)
