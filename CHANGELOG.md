@@ -4,6 +4,25 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 
 ## [Unreleased]
 
+### Security
+- **Convites por link secreto.** Antes, qualquer pessoa que criasse conta com um email convidado entrava na
+  organização (os emails não são verificados). Agora o convite gera um link pessoal (token guardado só como
+  SHA-256, válido 14 dias, uso único) e aceitar exige o link e o email convidado. Utilizadores existentes
+  aceitam em `/login?invite=…` (`POST /api/auth/accept-invitation`). Migração `48a9d492d1ab`: convites
+  pendentes antigos ficam inutilizáveis e têm de ser renovados ("Novo link").
+- Pedidos que alteram dados vindos de outra origem (`Origin` diferente do host e dos `FIP_CORS_ORIGINS`) são
+  rejeitados com 403.
+- Rate limit de login também por IP (contra tentativas em muitas contas) e limite de registos por IP.
+- Login com email inexistente demora o mesmo que com email real (não revela contas).
+- Website da organização tem de começar por `http(s)://`.
+
+### Added
+- `python -m app.cli reset-password` e `deploy/reset-password.sh` (repor palavras-passe sem email).
+- Importação CSV ignora oportunidades já existentes (mesmo título e financiador) em vez de as duplicar.
+
+### Changed
+- Gateway de IA: 2 tentativas × 80 s, para terminar antes do timeout de 180 s do proxy.
+
 ### Changed — Dependências
 - Frontend: ESLint 10 (`@eslint/js` 10), `eslint-plugin-react-hooks` 7, `eslint-plugin-react-refresh` 0.5,
   `globals` 17, `@testing-library/jest-dom` 8, `jsdom` 31, TypeScript 6.0 (o TypeScript 7 fica bloqueado

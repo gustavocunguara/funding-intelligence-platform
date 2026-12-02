@@ -3,7 +3,13 @@ import { useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { ROLE_LABELS } from '../lib/labels'
-import type { Invitation, Member, Organization, Role } from '../lib/types'
+import type {
+  Invitation,
+  InvitationCreated,
+  Member,
+  Organization,
+  Role,
+} from '../lib/types'
 import { useApi } from '../lib/useApi'
 import { ErrorBox, Loading } from '../components/ui'
 
@@ -141,6 +147,21 @@ function Team({
     isAdmin ? '/organizations/current/invitations' : null,
   )
   const [error, setError] = useState<string | null>(null)
+  const [link, setLink] = useState<{ email: string; url: string } | null>(null)
+
+  async function sendInvite(email: string, role: string) {
+    const inv = await api<InvitationCreated>(
+      '/organizations/current/invitations',
+      {
+        method: 'POST',
+        body: { email, role },
+      },
+    )
+    setLink({
+      email: inv.email,
+      url: `${window.location.origin}/register?invite=${encodeURIComponent(inv.token)}`,
+    })
+  }
 
   async function act(fn: () => Promise<unknown>) {
     setError(null)
@@ -228,10 +249,7 @@ function Team({
               const form = e.currentTarget
               const f = new FormData(form)
               act(async () => {
-                await api('/organizations/current/invitations', {
-                  method: 'POST',
-                  body: { email: f.get('email'), role: f.get('role') },
-                })
+                await sendInvite(String(f.get('email')), String(f.get('role')))
                 form.reset()
               })
             }}
@@ -250,14 +268,50 @@ function Team({
             <button className="btn">Convidar</button>
           </form>
           <p className="muted small">
-            A pessoa entra automaticamente na organização quando criar conta (ou
-            entrar) com este email. Partilhe o endereço da plataforma com ela.
+            Cada convite gera um link pessoal, válido 14 dias. Envie-o à pessoa
+            (email, WhatsApp…). Ela tem de criar conta, ou entrar, com o email
+            convidado.
           </p>
+          {link && (
+            <div className="notice stack" role="status">
+              <strong>Link de convite para {link.email}</strong>
+              <input
+                readOnly
+                value={link.url}
+                aria-label="Link de convite"
+                onFocus={(e) => e.currentTarget.select()}
+              />
+              <div className="row">
+                <button
+                  className="btn"
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(link.url)
+                  }}
+                >
+                  Copiar link
+                </button>
+                <span className="muted small">
+                  Por segurança, este link só é mostrado agora. Se o perder,
+                  gere um novo.
+                </span>
+              </div>
+            </div>
+          )}
           {invites.data && invites.data.length > 0 && (
             <ul className="plain">
               {invites.data.map((i) => (
                 <li key={i.id} className="row">
-                  {i.email} · {ROLE_LABELS[i.role]} · pendente
+                  {i.email} · {ROLE_LABELS[i.role]} ·{' '}
+                  {new Date(i.expires_at) < new Date()
+                    ? 'expirado'
+                    : `pendente até ${new Date(i.expires_at).toLocaleDateString('pt-PT')}`}
+                  <button
+                    className="btn-ghost"
+                    onClick={() => act(() => sendInvite(i.email, i.role))}
+                  >
+                    Novo link
+                  </button>
                   <button
                     className="btn-ghost"
                     onClick={() =>

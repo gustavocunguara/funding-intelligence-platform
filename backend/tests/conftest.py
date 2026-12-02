@@ -57,11 +57,17 @@ def client() -> TestClient:
 
 
 def register(
-    client: TestClient, email: str, org: str | None = "Org", password: str = "senha-segura-123"
+    client: TestClient,
+    email: str,
+    org: str | None = "Org",
+    password: str = "senha-segura-123",
+    invite: str | None = None,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {"email": email, "password": password, "full_name": "Teste"}
     if org:
         payload["organization_name"] = org
+    if invite:
+        payload["invitation_token"] = invite
     r = client.post("/api/auth/register", json=payload)
     assert r.status_code == 201, r.text
     return r.json()  # type: ignore[no-any-return]

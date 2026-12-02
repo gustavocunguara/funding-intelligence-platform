@@ -9,18 +9,41 @@ from app.core.security import (
     SESSION_COOKIE,
     create_access_token,
     hash_password,
+    verify_dummy_password,
     verify_password,
 )
 from app.models import User
-from app.schemas.identity import LoginRequest, MembershipOut, MeOut, RegisterRequest, UserOut
+from app.schemas.identity import (
+    InvitationAccept,
+    LoginRequest,
+    MembershipOut,
+    MeOut,
+    RegisterRequest,
+    UserOut,
+)
 from app.services.identity import (
-    accept_pending_invitations,
+    accept_invitation,
     create_organization,
     get_user_by_email,
     normalize_email,
 )
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+INVALID_INVITATION = (
+    "Convite inválido ou expirado. Confirme que usa o email para onde foi enviado o convite "
+    "ou peça um novo link."
+)
+
+
+def _client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+def _too_many() -> HTTPException:
+    return HTTPException(
+        status.HTTP_429_TOO_MANY_REQUESTS, "Demasiadas tentativas. Tente mais tarde."
+    )
 
 
 def _set_session_cookie(response: Response, user: User) -> None:
@@ -51,7 +74,16 @@ def _me(user: User) -> MeOut:
 
 
 @router.post("/register", response_model=MeOut, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, response: Response, db: DbSession) -> MeOut:
+def register(
+    payload: RegisterRequest, request: Request, response: Response, db: DbSession
+) -> MeOut:
+    settings = get_settings()
+    if not login_limiter.hit(
+        f"register:{_client_ip(request)}",
+        settings.register_max_per_ip,
+        settings.register_window_seconds,
+    ):
+        raise _too_many()
     email = normalize_email(str(payload.email))
     if get_user_by_email(db, email):
         raise HTTPException(status.HTTP_409_CONFLICT, "Já existe uma conta com este email")
@@ -62,14 +94,17 @@ def register(payload: RegisterRequest, response: Response, db: DbSession) -> MeO
     )
     db.add(user)
     db.flush()
-    joined = accept_pending_invitations(db, user)
-    if payload.organization_name:
+    if payload.invitation_token:
+        if accept_invitation(db, user, payload.invitation_token) is None:
+            db.rollback()
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, INVALID_INVITATION)
+    elif payload.organization_name:
         create_organization(db, user, payload.organization_name)
-    elif joined == 0:
+    else:
         db.rollback()
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
-            "Indique o nome da organização (não existe nenhum convite para este email)",
+            "Indique o nome da organização ou use o link de convite que recebeu",
         )
     db.commit()
     db.refresh(user)
@@ -81,21 +116,22 @@ def register(payload: RegisterRequest, response: Response, db: DbSession) -> MeO
 def login(payload: LoginRequest, request: Request, response: Response, db: DbSession) -> MeOut:
     settings = get_settings()
     email = normalize_email(str(payload.email))
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = _client_ip(request)
+    window = settings.login_window_seconds
+    # Per account+IP (guessing one password) and per IP (spraying many accounts).
     if not login_limiter.hit(
-        f"{client_ip}:{email}", settings.login_max_attempts, settings.login_window_seconds
-    ):
-        raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS, "Demasiadas tentativas. Tente mais tarde."
-        )
+        f"login:{client_ip}:{email}", settings.login_max_attempts, window
+    ) or not login_limiter.hit(f"login-ip:{client_ip}", settings.login_max_per_ip, window):
+        raise _too_many()
     user = get_user_by_email(db, email)
+    if user is None:
+        verify_dummy_password(payload.password)  # same cost: do not reveal unknown emails
     if (
         user is None
         or not user.is_active
         or not verify_password(payload.password, user.password_hash)
     ):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Email ou palavra-passe incorrectos")
-    accept_pending_invitations(db, user)
     user.last_login_at = datetime.now(UTC)
     db.commit()
     db.refresh(user)
@@ -110,4 +146,16 @@ def logout(response: Response) -> None:
 
 @router.get("/me", response_model=MeOut)
 def me(user: CurrentUser) -> MeOut:
+    return _me(user)
+
+
+@router.post("/accept-invitation", response_model=MeOut)
+def accept_invitation_endpoint(
+    payload: InvitationAccept, user: CurrentUser, db: DbSession
+) -> MeOut:
+    """Signed-in users (existing accounts) join an organization through an invitation link."""
+    if accept_invitation(db, user, payload.token) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, INVALID_INVITATION)
+    db.commit()
+    db.refresh(user)
     return _me(user)

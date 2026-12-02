@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     login_max_attempts: int = 10
     login_window_seconds: int = 300
+    login_max_per_ip: int = 50
+    register_max_per_ip: int = 10
+    register_window_seconds: int = 3600
 
     # AI gateway (optional: features are disabled when no key is set).
     anthropic_api_key: SecretStr | None = None
