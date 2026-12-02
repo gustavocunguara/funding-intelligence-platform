@@ -38,8 +38,9 @@ def update_current_org(
     payload: OrganizationUpdate, tenant: TenantAdmin, db: DbSession
 ) -> OrganizationOut:
     org = tenant.organization
+    nullable = {"website"}
     for field, value in payload.model_dump(exclude_unset=True).items():
-        if value is not None:
+        if value is not None or field in nullable:
             setattr(org, field, value)
     db.commit()
     db.refresh(org)
