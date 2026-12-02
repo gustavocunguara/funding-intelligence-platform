@@ -20,6 +20,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 - API: `GET /api/admin/overview`, `GET/PATCH /api/admin/users`, `POST /api/admin/users/{id}/password`,
   `GET /api/admin/organizations[/{id}]`, `GET /api/admin/audit`.
 
+### Fixed
+- `docker compose` local: portas configuráveis no `.env` (`FRONTEND_PORT`, `BACKEND_PORT`, `DB_PORT`) para evitar
+  `port is already allocated`; a API e a base de dados só ficam acessíveis a partir do próprio computador
+  (`127.0.0.1`).
+
 ### Added — Testes locais
 - Guia [docs/LOCAL_TESTING.md](docs/LOCAL_TESTING.md): testar no próprio computador com Docker Desktop, sem custos,
   e partilha opcional com testadores via Cloudflare Quick Tunnel.

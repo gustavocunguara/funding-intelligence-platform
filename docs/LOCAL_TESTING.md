@@ -101,8 +101,10 @@ Cuidados:
 
 ## Problemas comuns
 
-- **`port is already allocated`**: outra aplicação usa a porta 5173, 8000 ou 5432. Feche-a, ou altere a porta
-  da esquerda em `docker-compose.yml` (ex.: `"5174:80"`).
+- **`port is already allocated`**: outra aplicação no computador usa essa porta. Abra o ficheiro `.env` (por
+  exemplo `notepad .env`), mude a porta indicada no erro (`FRONTEND_PORT`, `BACKEND_PORT` ou `DB_PORT`, por
+  exemplo `BACKEND_PORT=8001`) e volte a correr `docker compose up -d`. Se mudar `FRONTEND_PORT`, abra o
+  browser nessa porta (ex.: `http://localhost:5174`).
 - **A página não abre logo**: espere uns segundos depois do `up` (o backend aplica as migrações primeiro). Veja
   `docker compose logs -f backend`.
 - **`defina POSTGRES_PASSWORD no .env`**: falta o passo `copy .env.example .env` / `cp .env.example .env`.
