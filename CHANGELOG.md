@@ -11,6 +11,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 - Tipografia de títulos Bricolage Grotesque (instalada com o projecto via `@fontsource-variable`, sem pedidos a
   servidores externos). Adapta-se a telemóvel, modo escuro e movimento reduzido.
 
+### Fixed
+- `docker compose` local: portas configuráveis no `.env` (`FRONTEND_PORT`, `BACKEND_PORT`, `DB_PORT`) para evitar
+  `port is already allocated`; a API e a base de dados só ficam acessíveis a partir do próprio computador
+  (`127.0.0.1`).
+
 ### Added — Testes locais
 - Guia [docs/LOCAL_TESTING.md](docs/LOCAL_TESTING.md): testar no próprio computador com Docker Desktop, sem custos,
   e partilha opcional com testadores via Cloudflare Quick Tunnel.
