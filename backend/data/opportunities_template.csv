@@ -1,0 +1,2 @@
+title,funder,summary,description,url,funding_type,countries,sectors,eligible_org_types,amount_min,amount_max,currency,deadline,source
+EXEMPLO FICTÍCIO — Fundo de Inovação Agrícola,Doador Exemplo,Apoio a cooperativas agrícolas,Texto completo do edital.,https://exemplo.org/edital,grant,MZ;AO,agriculture;climate_environment,cooperative;ngo,10000,50000,USD,2027-03-31,manual

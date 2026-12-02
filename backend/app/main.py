@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, health, meta, organizations
+from app.api import admin, auth, health, meta, opportunities, organizations
 from app.core.config import get_settings
 
 
@@ -28,6 +28,8 @@ def create_app() -> FastAPI:
     app.include_router(meta.router)
     app.include_router(auth.router)
     app.include_router(organizations.router)
+    app.include_router(opportunities.router)
+    app.include_router(admin.router)
     return app
 
 
