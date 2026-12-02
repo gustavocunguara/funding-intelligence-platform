@@ -4,6 +4,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 
 ## [Unreleased]
 
+### Added — Deploy
+- `deploy/docker-compose.prod.yml` com PostgreSQL (sem portas públicas), backend (migrações no arranque),
+  frontend e Caddy com HTTPS automático.
+- `deploy/deploy.sh` (backup, pull, health check, rollback automático), `backup.sh` (14 dias),
+  `create-superuser.sh`, `.env.production.example`.
+- Workflow **Release**: imagens no GHCR por cada push para `main`; deploy por SSH só com
+  `DEPLOY_ENABLED=true` e aprovação manual no environment `production`.
+
 ### Added — Aplicação web
 - Interface em português: entrar / criar conta (com ou sem convite), painel, lista de oportunidades com
   pesquisa e filtros, detalhe com "porque aparece aqui", pipeline (quadro por estado), análise por IA,
