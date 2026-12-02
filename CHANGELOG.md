@@ -4,6 +4,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 
 ## [Unreleased]
 
+### Added — Landing page
+- Página pública em `/` para visitantes: o que a plataforma faz, exemplo de recomendação com as razões e o prazo,
+  como funciona (3 passos), para quem é, o que encontra e convite para criar conta. Utilizadores com sessão vão
+  directamente para o painel; páginas privadas continuam a levar ao login.
+- Tipografia de títulos Bricolage Grotesque (instalada com o projecto via `@fontsource-variable`, sem pedidos a
+  servidores externos). Adapta-se a telemóvel, modo escuro e movimento reduzido.
+
 ### Added — Superadministração
 - Área `/admin` com layout próprio (menu lateral, funciona em telemóvel) que **não exige organização**: um
   superadmin criado com `create-superuser` entra directamente nela (antes ficava preso no ecrã "sem organização").

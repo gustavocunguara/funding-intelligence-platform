@@ -25,12 +25,18 @@ import {
 import { AdminOpportunitiesPage } from './pages/admin/AdminOpportunitiesPage'
 import { AdminAuditPage } from './pages/admin/AdminAuditPage'
 import { NoOrganizationPage } from './pages/NoOrganizationPage'
+import { LandingPage } from './pages/LandingPage'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { me, loading, current } = useAuth()
   const location = useLocation()
   if (loading) return <Loading />
-  if (!me) return <Navigate to="/login" replace state={{ from: location }} />
+  if (!me)
+    return location.pathname === '/' ? (
+      <LandingPage />
+    ) : (
+      <Navigate to="/login" replace state={{ from: location }} />
+    )
   if (!current)
     return me.user.is_superuser ? (
       <Navigate to="/admin" replace />
