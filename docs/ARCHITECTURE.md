@@ -14,12 +14,13 @@
 
 | Componente | Estado | Descrição |
 |---|---|---|
-| Backend API (`backend/app`) | Implementado: `/health` | FastAPI, app factory em `app/main.py`, config em `app/core/config.py` |
-| Base de dados | Implementado: baseline vazia | PostgreSQL 16, migrações Alembic com naming convention estável |
-| Frontend (`frontend/`) | Implementado | SPA React + React Router; chama `/api` na mesma origem (proxy Vite em dev, nginx em produção) |
+| Backend API (`backend/app`) | Implementado | FastAPI, app factory em `app/main.py`, config em `app/core/config.py` |
+| Base de dados | Implementado | PostgreSQL 16, migrações Alembic com naming convention estável |
+| Frontend (`frontend/`) | Implementado | SPA React + React Router; landing page pública em `/` para visitantes (`pages/LandingPage.tsx`); chama `/api` na mesma origem (proxy Vite em dev, nginx em produção) |
 | Autenticação | Implementado | Cookie httpOnly com JWT; Argon2; rate limit de login (ADR-006) |
 | Organizações / multi-tenant | Implementado | `X-Organization-Id` + verificação de pertença em `app/api/deps.py` (ADR-004) |
 | Funding intelligence | Implementado (MVP) | Catálogo curado + import CSV, matching por regras, pipeline por organização |
+| Superadministração | Implementado | `/admin` (layout próprio, não exige organização): visão geral, utilizadores (activar/desactivar, superadmin, palavra-passe), organizações (só leitura), catálogo, registo de actividade (`admin_audit_events`). API em `app/api/admin.py` (ADR-009) |
 | AI Gateway | Implementado (MVP) | `app/services/ai_gateway.py`: Claude via SDK oficial, saída estruturada, quotas mensais por tenant, registo de tokens |
 
 ## Camadas do backend (convenção)

@@ -58,7 +58,7 @@ afterEach(() => {
 })
 
 describe('App', () => {
-  it('redirects anonymous users to login and logs in', async () => {
+  it('shows the landing page to visitors and leads to login', async () => {
     let loggedIn = false
     mockApi({
       'GET /api/taxonomy': taxonomy,
@@ -71,6 +71,12 @@ describe('App', () => {
       'GET /api/dashboard': dashboard,
     })
     render(<App />)
+    expect(
+      await screen.findByRole('heading', {
+        name: /O financiamento certo para a sua organização/,
+      }),
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getAllByRole('link', { name: 'Entrar' })[0])
     expect(
       await screen.findByRole('heading', { name: 'Entrar' }),
     ).toBeInTheDocument()
@@ -114,7 +120,7 @@ describe('App', () => {
     render(<App />)
     await screen.findByRole('heading', { name: 'Associação Alfa' })
     expect(
-      screen.queryByRole('link', { name: 'Admin' }),
+      screen.queryByRole('link', { name: 'Superadmin' }),
     ).not.toBeInTheDocument()
   })
 
@@ -151,5 +157,55 @@ describe('App', () => {
       invitation_token: 'tok-123',
       organization_name: null,
     })
+  })
+
+  it('still sends visitors of private pages to login', async () => {
+    mockApi({
+      'GET /api/taxonomy': taxonomy,
+      'GET /api/auth/me': new Response('{"detail":"x"}', { status: 401 }),
+    })
+    window.history.pushState({}, '', '/pipeline')
+    render(<App />)
+    expect(
+      await screen.findByRole('heading', { name: 'Entrar' }),
+    ).toBeInTheDocument()
+  })
+
+  it('sends a superuser without organization to the superadmin area', async () => {
+    mockApi({
+      'GET /api/taxonomy': taxonomy,
+      'GET /api/auth/me': {
+        user: { ...me.user, is_superuser: true },
+        memberships: [],
+      },
+      'GET /api/admin/overview': {
+        users: 12,
+        active_users: 11,
+        superusers: 1,
+        organizations: 4,
+        organizations_with_complete_profile: 2,
+        opportunities: 8,
+        open_opportunities: 7,
+        trackings: 3,
+        pipeline_by_status: { submitted: 1 },
+        signups_last_7_days: 5,
+        signups_last_30_days: 12,
+        active_users_last_7_days: 6,
+        ai_analyses_this_month: 0,
+        ai_tokens_this_month: 0,
+      },
+      'GET /api/admin/audit': [],
+    })
+    render(<App />)
+    expect(
+      await screen.findByRole('heading', { name: 'Visão geral' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Utilizadores', { selector: '.stat-label' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('12')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: 'Abrir a aplicação' }),
+    ).not.toBeInTheDocument()
   })
 })
