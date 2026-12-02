@@ -4,6 +4,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 
 ## [Unreleased]
 
+### Added — Aplicação web
+- Interface em português: entrar / criar conta (com ou sem convite), painel, lista de oportunidades com
+  pesquisa e filtros, detalhe com "porque aparece aqui", pipeline (quadro por estado), análise por IA,
+  perfil e equipa da organização (papéis, convites), selector de organização, administração do catálogo
+  (formulário, importação CSV, estatísticas).
+- Frontend e API na mesma origem (`/api` via proxy do Vite em dev e nginx em produção); a sessão nunca é
+  acessível a JavaScript.
+- nginx com fallback de SPA, cabeçalhos de segurança e cache de assets.
+
+### Changed
+- `VITE_API_URL` deixou de ser usado (API sempre em `/api`).
+
 ### Added — AI Gateway
 - Análise de adequação organização ↔ oportunidade com Claude (`claude-opus-5-5`, saída estruturada:
   nível de adequação, resumo, pontos fortes, lacunas, próximos passos, dúvidas a confirmar).

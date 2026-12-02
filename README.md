@@ -3,7 +3,8 @@
 Plataforma multi-tenant de inteligência de financiamento: organizações registam-se, gerem a sua equipa e
 recebem oportunidades de financiamento (grants, concursos, linhas de crédito) analisadas com apoio de IA.
 
-> **Estado:** backend com autenticação, organizações multi-tenant, catálogo de oportunidades, matching e pipeline.
+> **Estado:** MVP funcional — contas e organizações multi-tenant, catálogo de oportunidades, matching explicável,
+> pipeline de candidaturas, análise por IA (opcional) e aplicação web.
 
 ## Stack
 
@@ -58,7 +59,7 @@ python -m app.cli create-superuser --email admin@exemplo.org   # administrador d
 ```bash
 cd frontend
 npm ci
-npm run dev                          # http://localhost:5173
+npm run dev                          # http://localhost:5173 (encaminha /api para :8000)
 ```
 
 ## Verificações (as mesmas da CI)

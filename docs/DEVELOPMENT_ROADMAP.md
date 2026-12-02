@@ -13,7 +13,7 @@
 - [x] Registo, login, sessões (cookie + JWT), Argon2, rate limit
 - [x] Organizações, membros, papéis, convites
 - [x] Isolamento multi-tenant + testes de isolamento
-- [ ] Frontend: login, selecção de organização
+- [x] Frontend: login/registo, selecção de organização, painel, oportunidades, pipeline, equipa, admin
 
 ## Fase 2 — Funding intelligence
 - [x] Modelo de oportunidades, CRUD admin, importação CSV
