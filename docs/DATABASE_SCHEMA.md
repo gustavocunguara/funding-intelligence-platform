@@ -7,8 +7,16 @@
 | Migração | Descrição |
 |---|---|
 | `44581e10e617` baseline | Vazia. Ponto de partida do histórico de migrações. |
+| `dea8f76bcedf` identity and organizations | `users`, `organizations`, `memberships`, `invitations` |
 
-Não existem tabelas de negócio (só `alembic_version`).
+### Tabelas
+
+| Tabela | Tenant? | Colunas principais |
+|---|---|---|
+| `users` | Não (global) | `email` UNIQUE (minúsculas), `password_hash` (Argon2), `full_name`, `is_active`, `is_superuser`, `last_login_at` |
+| `organizations` | É o tenant | `name`, `country` (ISO-2), `org_type`, `sectors` (JSON, vocabulário em `app/core/taxonomy.py`), `description`, `website` |
+| `memberships` | Sim | `organization_id`, `user_id`, `role` (owner/admin/member); UNIQUE(organization_id, user_id) |
+| `invitations` | Sim | `organization_id`, `email`, `role`, `invited_by_id`; UNIQUE(organization_id, email) |
 
 ## Convenções
 
@@ -19,10 +27,3 @@ Não existem tabelas de negócio (só `alembic_version`).
 - Nomes de constraints gerados pela naming convention em `app/db/base.py` (necessário para migrações estáveis).
 - Toda a migração tem `downgrade` funcional.
 
-## Esboço planeado (Fase 1 — sujeito a revisão)
-
-```
-organizations (id, name, slug UNIQUE, created_at, updated_at)
-users         (id, email UNIQUE, password_hash, is_active, created_at, updated_at)
-memberships   (id, organization_id FK, user_id FK, role, created_at)  UNIQUE(organization_id, user_id)
-```

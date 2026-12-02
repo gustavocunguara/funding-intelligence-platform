@@ -10,9 +10,9 @@
 - [ ] Confirmar decisões de stack (ADR-001 a ADR-003)
 
 ## Fase 1 — Identidade e tenants
-- [ ] `feature/authentication` — registo, login, sessões/JWT, hashing de passwords
-- [ ] `feature/organization-management` — organizações, membros, papéis
-- [ ] Isolamento multi-tenant + testes de isolamento
+- [x] Registo, login, sessões (cookie + JWT), Argon2, rate limit
+- [x] Organizações, membros, papéis, convites
+- [x] Isolamento multi-tenant + testes de isolamento
 - [ ] Frontend: login, selecção de organização
 
 ## Fase 2 — Funding intelligence

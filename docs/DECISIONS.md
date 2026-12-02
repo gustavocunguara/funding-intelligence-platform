@@ -23,3 +23,12 @@ Estados: *Proposta* (aguarda confirmação do responsável), *Aceite*, *Substitu
 ## ADR-005 — Estratégia de branches e CI — *Aceite*
 `main` / `develop` / `feature|fix|hotfix/*`, PR obrigatório, Conventional Commits, CI por área
 (backend/frontend) + workflow de segurança transversal.
+
+## ADR-006 — Sessões em cookie httpOnly com JWT — *Proposta*
+**Razões:** evita tokens acessíveis a JavaScript (XSS); simples com frontend e API na mesma origem.
+**Limitações:** revogação imediata de sessões exige lista de revogação (fase futura); rate limit em memória
+só funciona com um processo — migrar para Redis ao escalar.
+
+## ADR-007 — Convites sem envio de email — *Proposta*
+O convite fica pendente e é aceite automaticamente quando a pessoa se regista/entra com esse email.
+Evita depender de um serviço de email no MVP. Envio de emails: fase futura.

@@ -4,6 +4,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 
 ## [Unreleased]
 
+### Added — Identidade e organizações
+- Registo, login e logout com sessão em cookie httpOnly (JWT HS256, SameSite=Lax); passwords com Argon2.
+- Limite de tentativas de login (em memória, por IP+email).
+- Organizações multi-tenant com papéis `owner` / `admin` / `member`, perfil (país, tipo, sectores, descrição).
+- Convites por email: o convidado entra na organização ao registar-se ou ao fazer login.
+- Contexto de tenant via cabeçalho `X-Organization-Id` com verificação de pertença (404 para não-membros).
+- `GET /api/taxonomy` com sectores, tipos de organização e tipos de financiamento.
+- Comando `python -m app.cli create-superuser`.
+- Migração `identity and organizations` (users, organizations, memberships, invitations).
+- Testes de autenticação, permissões e isolamento entre tenants; CI do backend com PostgreSQL.
+
 ### Fixed
 - Imports não usados na migração baseline (falhava `ruff check` na CI).
 - Novas migrações Alembic passam automaticamente por `ruff check --fix` e `ruff format` (post-write hooks).
