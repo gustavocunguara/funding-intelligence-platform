@@ -32,3 +32,8 @@ só funciona com um processo — migrar para Redis ao escalar.
 ## ADR-007 — Convites sem envio de email — *Proposta*
 O convite fica pendente e é aceite automaticamente quando a pessoa se regista/entra com esse email.
 Evita depender de um serviço de email no MVP. Envio de emails: fase futura.
+
+## ADR-008 — Claude como fornecedor de IA, com gateway próprio — *Proposta*
+SDK oficial `anthropic`, modelo `claude-opus-5-5` por omissão. Tudo passa por `ai_gateway.py` para poder trocar
+de modelo/fornecedor, aplicar quotas e medir custos num só sítio. Custo estimado por análise: alguns cêntimos
+de USD (depende do tamanho do edital) — controlado pela quota mensal.

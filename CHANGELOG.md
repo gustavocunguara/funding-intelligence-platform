@@ -4,6 +4,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 
 ## [Unreleased]
 
+### Added — AI Gateway
+- Análise de adequação organização ↔ oportunidade com Claude (`claude-opus-5-5`, saída estruturada:
+  nível de adequação, resumo, pontos fortes, lacunas, próximos passos, dúvidas a confirmar).
+- `POST/GET /api/opportunities/{id}/analysis`, `GET /api/ai/usage`.
+- Quota mensal de análises por organização (`FIP_AI_MONTHLY_REQUEST_LIMIT`) e registo de tokens por chamada.
+- Fallback do lado do servidor quando o modelo recusa; erros do fornecedor não consomem quota.
+- Sem `FIP_ANTHROPIC_API_KEY` a funcionalidade fica desactivada (503) e o resto da plataforma funciona.
+- Migração `ai analyses and usage`.
+
 ### Added — Funding intelligence
 - Catálogo global de oportunidades de financiamento (curado por administradores da plataforma):
   CRUD em `/api/admin/opportunities` e importação CSV em `/api/admin/opportunities-import`.

@@ -23,9 +23,9 @@
 - [ ] Alertas por email
 
 ## Fase 3 — AI Gateway
-- [ ] `feature/ai-gateway` — abstracção de fornecedores LLM, chaves via secrets
-- [ ] Quotas e custos por tenant, logging/auditoria
-- [ ] Resumos e scoring de oportunidades
+- [x] AI gateway com Claude, chave via variável de ambiente
+- [x] Quotas mensais e registo de tokens por tenant
+- [x] Análise de adequação estruturada por oportunidade
 
 ## Fase 4 — CD e produção
 - [ ] Build e publicação de imagens Docker (GHCR)
