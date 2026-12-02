@@ -19,7 +19,7 @@ export function Layout() {
           <NavLink to="/opportunities">Oportunidades</NavLink>
           <NavLink to="/pipeline">Pipeline</NavLink>
           <NavLink to="/organization">Organização</NavLink>
-          {me.user.is_superuser && <NavLink to="/admin">Admin</NavLink>}
+          {me.user.is_superuser && <NavLink to="/admin">Superadmin</NavLink>}
         </nav>
         <div className="topbar-right">
           {me.memberships.length > 1 ? (

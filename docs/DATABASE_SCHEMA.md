@@ -11,6 +11,7 @@
 | `a3ba69dd3bf7` funding opportunities and tracking | `funding_opportunities`, `opportunity_trackings` |
 | `4543340ab3ea` ai analyses and usage | `ai_analyses`, `ai_usage_events` |
 | `48a9d492d1ab` invitation tokens | `invitations.token_hash`, `invitations.expires_at` (convites antigos ficam inutilizáveis e têm de ser renovados) |
+| `d354c4b086c3` admin audit events | `admin_audit_events` |
 
 ### Tabelas
 
@@ -23,6 +24,7 @@
 | `funding_opportunities` | **Não (catálogo global, informação pública)** | `title`, `funder`, `summary`, `description`, `url`, `funding_type`, `countries`/`sectors`/`eligible_org_types` (JSON; vazio = sem restrição), `amount_min/max`, `currency`, `deadline` (NULL = contínuo), `is_published`, `source` |
 | `ai_analyses` | Sim | `organization_id`, `opportunity_id`, `result` (JSON), `model`, `created_by_id`; UNIQUE(organization_id, opportunity_id) |
 | `ai_usage_events` | Sim | `organization_id`, `kind`, `model`, `input_tokens`, `output_tokens`, `user_id` — base das quotas e custos |
+| `admin_audit_events` | **Não (plataforma)** | `actor_id`, `actor_email`, `action`, `target_type`, `target_id`, `summary`, `details` (JSON) — acções dos superadministradores; só inserções |
 | `opportunity_trackings` | Sim | `organization_id`, `opportunity_id`, `status` (interested/preparing/submitted/won/lost/discarded), `notes`; UNIQUE(organization_id, opportunity_id) |
 
 > Excepção documentada à regra multi-tenant: `funding_opportunities` é informação pública partilhada por todos
