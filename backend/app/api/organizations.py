@@ -7,6 +7,7 @@ from app.api.deps import ROLE_RANK, CurrentUser, DbSession, Tenant, TenantAdmin
 from app.models import Invitation, Membership, User
 from app.schemas.identity import (
     InvitationCreate,
+    InvitationCreatedOut,
     InvitationOut,
     MemberOut,
     MemberRoleUpdate,
@@ -14,7 +15,12 @@ from app.schemas.identity import (
     OrganizationOut,
     OrganizationUpdate,
 )
-from app.services.identity import create_organization, get_user_by_email, normalize_email
+from app.services.identity import (
+    create_organization,
+    get_user_by_email,
+    issue_invitation_token,
+    normalize_email,
+)
 
 router = APIRouter(prefix="/api/organizations", tags=["organizations"])
 
@@ -129,11 +135,14 @@ def list_invitations(tenant: TenantAdmin, db: DbSession) -> list[InvitationOut]:
 
 
 @router.post(
-    "/current/invitations", response_model=InvitationOut, status_code=status.HTTP_201_CREATED
+    "/current/invitations",
+    response_model=InvitationCreatedOut,
+    status_code=status.HTTP_201_CREATED,
 )
 def create_invitation(
     payload: InvitationCreate, tenant: TenantAdmin, db: DbSession
-) -> InvitationOut:
+) -> InvitationCreatedOut:
+    """Create an invitation, or renew it (new link + expiry) if one exists for this email."""
     email = normalize_email(str(payload.email))
     existing_user = get_user_by_email(db, email)
     if existing_user and db.scalar(
@@ -142,18 +151,21 @@ def create_invitation(
         )
     ):
         raise HTTPException(status.HTTP_409_CONFLICT, "Este utilizador já é membro")
-    if db.scalar(
+    inv = db.scalar(
         select(Invitation).where(
             Invitation.organization_id == tenant.org_id, Invitation.email == email
         )
-    ):
-        raise HTTPException(status.HTTP_409_CONFLICT, "Já existe um convite para este email")
-    inv = Invitation(
-        organization_id=tenant.org_id, email=email, role=payload.role, invited_by_id=tenant.user.id
     )
-    db.add(inv)
+    if inv is None:
+        inv = Invitation(organization_id=tenant.org_id, email=email)
+        db.add(inv)
+    inv.role = payload.role
+    inv.invited_by_id = tenant.user.id
+    token = issue_invitation_token(inv)
     db.commit()
-    return InvitationOut.model_validate(inv)
+    return InvitationCreatedOut.model_validate(
+        {**InvitationOut.model_validate(inv).model_dump(), "token": token}
+    )
 
 
 @router.delete("/current/invitations/{invitation_id}", status_code=status.HTTP_204_NO_CONTENT)

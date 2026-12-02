@@ -7,7 +7,7 @@ Internet ──443──> Caddy (HTTPS automático) ──> frontend (nginx: SPA
 ```
 
 Ficheiros em `deploy/`: `docker-compose.prod.yml`, `Caddyfile`, `deploy.sh` (deploy + health check + rollback),
-`backup.sh`, `create-superuser.sh`, `.env.production.example`.
+`backup.sh`, `create-superuser.sh`, `reset-password.sh`, `.env.production.example`.
 Pipeline: workflow **Release** (`.github/workflows/release.yml`) — em cada push para `main` constrói e publica
 as imagens no GHCR (`fip-backend`, `fip-frontend`, tag = SHA) e, se activado, faz deploy **após aprovação manual**.
 
@@ -58,6 +58,12 @@ Primeiro administrador da plataforma (após o primeiro deploy):
 cd /opt/fip && ./create-superuser.sh admin@dominio.org
 ```
 
+Utilizador esqueceu-se da palavra-passe (ainda não há recuperação por email):
+
+```bash
+cd /opt/fip && ./reset-password.sh pessoa@dominio.org
+```
+
 ## 4. Rollback
 
 - Automático se o health check falhar.
@@ -94,4 +100,5 @@ Em produção o backend recusa arrancar sem `FIP_SECRET_KEY` forte e desactiva `
 ## Limitações conhecidas (aceitáveis para piloto)
 
 - Um único processo de backend (rate limit de login em memória). Para escalar: Redis + vários workers.
-- Sem envio de emails (convites aceites ao registar/entrar; sem recuperação de palavra-passe por email).
+- Sem envio de emails: convites por link copiado pelo administrador; palavras-passe repostas pelo operador
+  (`reset-password.sh`).

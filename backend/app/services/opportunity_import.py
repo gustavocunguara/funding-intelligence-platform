@@ -6,6 +6,7 @@ import uuid
 from typing import Any
 
 from pydantic import ValidationError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import FundingOpportunity
@@ -23,6 +24,10 @@ def import_csv(db: Session, content: bytes, created_by: uuid.UUID) -> tuple[int,
     text = content.decode("utf-8-sig")
     reader = csv.DictReader(io.StringIO(text))
     created, errors = 0, []
+    existing = {
+        (t.lower(), f.lower())
+        for t, f in db.execute(select(FundingOpportunity.title, FundingOpportunity.funder)).all()
+    }
     for line_no, row in enumerate(reader, start=2):
         if line_no - 1 > MAX_ROWS:
             errors.append(f"Limite de {MAX_ROWS} linhas atingido; restantes ignoradas")
@@ -42,6 +47,11 @@ def import_csv(db: Session, content: bytes, created_by: uuid.UUID) -> tuple[int,
             first = exc.errors()[0]
             errors.append(f"Linha {line_no}: {'.'.join(map(str, first['loc']))} — {first['msg']}")
             continue
+        key = (opp.title.lower(), opp.funder.lower())
+        if key in existing:
+            errors.append(f"Linha {line_no}: já existe ({opp.title} — {opp.funder}); ignorada")
+            continue
+        existing.add(key)
         db.add(FundingOpportunity(**opp.model_dump(), created_by_id=created_by))
         created += 1
     db.commit()

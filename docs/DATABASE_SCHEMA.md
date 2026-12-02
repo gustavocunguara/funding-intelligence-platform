@@ -10,6 +10,7 @@
 | `dea8f76bcedf` identity and organizations | `users`, `organizations`, `memberships`, `invitations` |
 | `a3ba69dd3bf7` funding opportunities and tracking | `funding_opportunities`, `opportunity_trackings` |
 | `4543340ab3ea` ai analyses and usage | `ai_analyses`, `ai_usage_events` |
+| `48a9d492d1ab` invitation tokens | `invitations.token_hash`, `invitations.expires_at` (convites antigos ficam inutilizáveis e têm de ser renovados) |
 
 ### Tabelas
 
@@ -18,7 +19,7 @@
 | `users` | Não (global) | `email` UNIQUE (minúsculas), `password_hash` (Argon2), `full_name`, `is_active`, `is_superuser`, `last_login_at` |
 | `organizations` | É o tenant | `name`, `country` (ISO-2), `org_type`, `sectors` (JSON, vocabulário em `app/core/taxonomy.py`), `description`, `website` |
 | `memberships` | Sim | `organization_id`, `user_id`, `role` (owner/admin/member); UNIQUE(organization_id, user_id) |
-| `invitations` | Sim | `organization_id`, `email`, `role`, `invited_by_id`; UNIQUE(organization_id, email) |
+| `invitations` | Sim | `organization_id`, `email`, `role`, `invited_by_id`, `token_hash` (SHA-256, UNIQUE), `expires_at`; UNIQUE(organization_id, email) |
 | `funding_opportunities` | **Não (catálogo global, informação pública)** | `title`, `funder`, `summary`, `description`, `url`, `funding_type`, `countries`/`sectors`/`eligible_org_types` (JSON; vazio = sem restrição), `amount_min/max`, `currency`, `deadline` (NULL = contínuo), `is_published`, `source` |
 | `ai_analyses` | Sim | `organization_id`, `opportunity_id`, `result` (JSON), `model`, `created_by_id`; UNIQUE(organization_id, opportunity_id) |
 | `ai_usage_events` | Sim | `organization_id`, `kind`, `model`, `input_tokens`, `output_tokens`, `user_id` — base das quotas e custos |

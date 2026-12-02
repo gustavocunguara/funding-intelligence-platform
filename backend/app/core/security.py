@@ -25,6 +25,14 @@ def verify_password(password: str, password_hash: str) -> bool:
         return False
 
 
+_DUMMY_HASH = _hasher.hash("dummy-password-for-timing")
+
+
+def verify_dummy_password(password: str) -> None:
+    """Spend the same time as a real verification (used when the account does not exist)."""
+    verify_password(password, _DUMMY_HASH)
+
+
 def create_access_token(user_id: uuid.UUID) -> str:
     settings = get_settings()
     now = datetime.now(UTC)

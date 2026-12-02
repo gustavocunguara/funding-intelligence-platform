@@ -1,4 +1,7 @@
-"""Minimal in-memory sliding-window limiter (single-process MVP; swap for Redis when scaling)."""
+"""Minimal in-memory sliding-window limiter (single-process MVP; swap for Redis when scaling).
+
+The production compose runs one uvicorn worker, so limits are global to the instance.
+"""
 
 import time
 from collections import defaultdict, deque

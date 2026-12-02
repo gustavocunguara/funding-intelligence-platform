@@ -95,7 +95,8 @@ Avalia a adequação desta oportunidade para esta organização."""
 
 class AnthropicProvider:
     def __init__(self, api_key: str, model: str) -> None:
-        self._client = anthropic.Anthropic(api_key=api_key, max_retries=2, timeout=120.0)
+        # 2 attempts x 80 s stays below the 180 s timeout of the nginx proxy.
+        self._client = anthropic.Anthropic(api_key=api_key, max_retries=1, timeout=80.0)
         self._model = model
 
     def analyze_fit(self, organization: Organization, opportunity: FundingOpportunity) -> AIResult:

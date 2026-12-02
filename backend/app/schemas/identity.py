@@ -27,6 +27,7 @@ class RegisterRequest(BaseModel):
     password: str = Field(min_length=10, max_length=128)
     full_name: str = Field(min_length=2, max_length=200)
     organization_name: str | None = Field(default=None, min_length=2, max_length=200)
+    invitation_token: str | None = Field(default=None, max_length=128)
 
 
 class LoginRequest(BaseModel):
@@ -72,7 +73,7 @@ class OrganizationUpdate(BaseModel):
     org_type: str | None = None
     sectors: list[str] | None = None
     description: str | None = Field(default=None, max_length=5000)
-    website: str | None = Field(default=None, max_length=500)
+    website: str | None = Field(default=None, max_length=500, pattern=r"^https?://")
 
     _sectors = field_validator("sectors")(
         lambda v: _check_sectors(v) if v is not None else v  # noqa: E731
@@ -106,3 +107,14 @@ class InvitationOut(BaseModel):
     email: str
     role: Role
     created_at: datetime
+    expires_at: datetime
+
+
+class InvitationCreatedOut(InvitationOut):
+    """Returned only when an invitation is created/renewed: the token is never shown again."""
+
+    token: str
+
+
+class InvitationAccept(BaseModel):
+    token: str = Field(min_length=1, max_length=128)
