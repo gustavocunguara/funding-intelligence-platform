@@ -68,10 +68,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    Promise.all([refresh(), api<Taxonomy>('/taxonomy').then(setTaxonomy)])
-      .catch(() => undefined)
-      .finally(() => setLoading(false))
-  }, [refresh])
+    let alive = true
+    void Promise.all([
+      api<Me>('/auth/me').catch(() => null),
+      api<Taxonomy>('/taxonomy').catch(() => null),
+    ]).then(([m, t]) => {
+      if (!alive) return
+      setMeState(m)
+      setTaxonomy(t)
+      setLoading(false)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   const logout = useCallback(async () => {
     await api('/auth/logout', { method: 'POST' }).catch(() => undefined)

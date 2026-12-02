@@ -4,6 +4,21 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/); 
 
 ## [Unreleased]
 
+### Changed — Dependências
+- Frontend: ESLint 10 (`@eslint/js` 10), `eslint-plugin-react-hooks` 7, `eslint-plugin-react-refresh` 0.5,
+  `globals` 17, `@testing-library/jest-dom` 8, `jsdom` 31, TypeScript 6.0 (o TypeScript 7 fica bloqueado
+  no Dependabot até o `typescript-eslint` o suportar).
+- GitHub Actions: `actions/checkout` v7, `actions/setup-node` v7, `actions/setup-python` v7,
+  `github/codeql-action` v4. Substitui os PRs do Dependabot #1, #2, #4–#10.
+- Dependabot agrupa actualizações minor/patch num só PR por ecossistema.
+- `useApi` e `AuthProvider` deixaram de chamar `setState` de forma síncrona dentro de efeitos (novas regras do
+  React Compiler); o estado "a carregar" passou a ser derivado.
+
+### Fixed
+- nginx: os cabeçalhos de segurança passam a ser enviados em todas as rotas (antes perdiam-se nos blocos
+  `location` com `add_header` próprio).
+- Perfil da organização: o website pode ser removido.
+
 ### Added — Deploy
 - `deploy/docker-compose.prod.yml` com PostgreSQL (sem portas públicas), backend (migrações no arranque),
   frontend e Caddy com HTTPS automático.
