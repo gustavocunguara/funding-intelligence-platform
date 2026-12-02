@@ -20,7 +20,7 @@ CSV_COLUMNS = (
 MAX_ROWS = 2000
 
 
-def import_csv(db: Session, content: bytes, created_by: uuid.UUID) -> tuple[int, list[str]]:
+def import_csv(db: Session, content: bytes, created_by: uuid.UUID | None) -> tuple[int, list[str]]:
     text = content.decode("utf-8-sig")
     reader = csv.DictReader(io.StringIO(text))
     created, errors = 0, []

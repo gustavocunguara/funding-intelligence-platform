@@ -6,6 +6,7 @@ COPY pyproject.toml ./
 COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./
+COPY data ./data
 RUN pip install --no-cache-dir .
 USER app
 EXPOSE 8000

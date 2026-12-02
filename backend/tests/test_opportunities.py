@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 MakeUser = Callable[..., tuple[TestClient, str]]
 FUTURE = (date.today() + timedelta(days=60)).isoformat()
@@ -147,3 +148,14 @@ def test_csv_import(superuser_client: TestClient) -> None:
     assert again["created"] == 0
     assert any("já existe" in e for e in again["errors"])
     assert superuser_client.get("/api/admin/stats").json()["opportunities"] == 1
+
+
+def test_demo_dataset_imports_cleanly(db: Session) -> None:
+    from pathlib import Path
+
+    from app.services.opportunity_import import import_csv
+
+    content = (Path(__file__).parent.parent / "data" / "demo_opportunities.csv").read_bytes()
+    created, errors = import_csv(db, content, None)
+    assert errors == []
+    assert created == 8

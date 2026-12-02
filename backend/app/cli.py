@@ -2,16 +2,19 @@
 
 python -m app.cli create-superuser --email ... [--name ...]
 python -m app.cli reset-password --email ...
+python -m app.cli import-csv data/demo_opportunities.csv
 """
 
 import argparse
 import getpass
 import sys
+from pathlib import Path
 
 from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.models import User
 from app.services.identity import get_user_by_email, normalize_email
+from app.services.opportunity_import import import_csv
 
 
 def create_superuser(email: str, name: str) -> None:
@@ -50,6 +53,15 @@ def reset_password(email: str) -> None:
         print(f"Palavra-passe alterada: {user.email}")
 
 
+def import_file(path: str) -> None:
+    """Import opportunities from a CSV file (same format as the admin upload)."""
+    with SessionLocal() as db:
+        created, errors = import_csv(db, Path(path).read_bytes(), None)
+    print(f"Oportunidades criadas: {created}")
+    for e in errors:
+        print(f"  - {e}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="app.cli")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -58,11 +70,15 @@ def main() -> None:
     su.add_argument("--name", default="Administrador")
     rp = sub.add_parser("reset-password")
     rp.add_argument("--email", required=True)
+    ic = sub.add_parser("import-csv")
+    ic.add_argument("path")
     args = parser.parse_args()
     if args.cmd == "create-superuser":
         create_superuser(args.email, args.name)
     elif args.cmd == "reset-password":
         reset_password(args.email)
+    elif args.cmd == "import-csv":
+        import_file(args.path)
 
 
 if __name__ == "__main__":
