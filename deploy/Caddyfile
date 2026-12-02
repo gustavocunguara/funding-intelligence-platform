@@ -1,0 +1,13 @@
+{
+	email {$ACME_EMAIL}
+}
+
+# HTTPS automático (Let's Encrypt). O DNS do domínio tem de apontar para o VPS.
+{$DOMAIN} {
+	encode gzip zstd
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy frontend:80
+}

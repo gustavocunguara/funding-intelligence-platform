@@ -3,8 +3,8 @@
 Plataforma multi-tenant de inteligência de financiamento: organizações registam-se, gerem a sua equipa e
 recebem oportunidades de financiamento (grants, concursos, linhas de crédito) analisadas com apoio de IA.
 
-> **Estado:** Fase 0 — Fundações. Só existe o esqueleto técnico (API com `/health`, frontend placeholder,
-> migração baseline, CI). Nenhuma funcionalidade de negócio está implementada.
+> **Estado:** MVP funcional — contas e organizações multi-tenant, catálogo de oportunidades, matching explicável,
+> pipeline de candidaturas, análise por IA (opcional) e aplicação web.
 
 ## Stack
 
@@ -50,7 +50,9 @@ cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 alembic upgrade head
-uvicorn app.main:app --reload        # http://localhost:8000/health
+uvicorn app.main:app --reload        # http://localhost:8000/api/docs
+python -m app.cli create-superuser --email admin@exemplo.org   # administrador da plataforma
+python -m app.cli reset-password --email pessoa@exemplo.org     # repor palavra-passe
 ```
 
 **Sem Docker — frontend:**
@@ -58,7 +60,7 @@ uvicorn app.main:app --reload        # http://localhost:8000/health
 ```bash
 cd frontend
 npm ci
-npm run dev                          # http://localhost:5173
+npm run dev                          # http://localhost:5173 (encaminha /api para :8000)
 ```
 
 ## Verificações (as mesmas da CI)
@@ -66,6 +68,7 @@ npm run dev                          # http://localhost:5173
 Backend (`backend/`):
 
 ```bash
+# testes precisam de PostgreSQL: base fip_test (ou FIP_TEST_DATABASE_URL)
 ruff format --check . && ruff check . && mypy app && pytest && bandit -q -r app
 ```
 

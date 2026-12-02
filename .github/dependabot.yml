@@ -5,11 +5,21 @@ updates:
     schedule: { interval: weekly }
     target-branch: develop
     labels: [backend, dependencies]
+    groups:
+      backend-minor-and-patch:
+        update-types: [minor, patch]
   - package-ecosystem: npm
     directory: /frontend
     schedule: { interval: weekly }
     target-branch: develop
     labels: [frontend, dependencies]
+    groups:
+      frontend-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # typescript-eslint does not support TypeScript 7 yet (peer range < 6.1).
+      - dependency-name: typescript
+        versions: ['>=6.1']
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
