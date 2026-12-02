@@ -20,7 +20,7 @@
 | Autenticação | Implementado | Cookie httpOnly com JWT; Argon2; rate limit de login (ADR-006) |
 | Organizações / multi-tenant | Implementado | `X-Organization-Id` + verificação de pertença em `app/api/deps.py` (ADR-004) |
 | Funding intelligence | Implementado (MVP) | Catálogo curado + import CSV, matching por regras, pipeline por organização |
-| AI Gateway | Planeado (Fase 3) | Camada única de acesso a LLMs: chaves, quotas por tenant, logging, custos |
+| AI Gateway | Implementado (MVP) | `app/services/ai_gateway.py`: Claude via SDK oficial, saída estruturada, quotas mensais por tenant, registo de tokens |
 
 ## Camadas do backend (convenção)
 
@@ -59,3 +59,14 @@ todas as queries. Defesa em profundidade com Row-Level Security do PostgreSQL se
   legível — explicável ao utilizador.
 - Listagem e matching calculados em memória sobre as oportunidades abertas: adequado até alguns milhares de
   registos; passar para SQL/cache quando o catálogo crescer.
+
+## AI Gateway
+
+- Único ponto de acesso a LLMs: `app/services/ai_gateway.py` (interface `AIProvider`; testes usam um fake).
+- Modelo `claude-opus-5-5` (configurável: `FIP_AI_MODEL`), `effort: medium`, saída estruturada validada com
+  Pydantic, fallback do lado do servidor em caso de recusa.
+- O conteúdo das oportunidades e do perfil vai dentro de etiquetas e é tratado como dados (mitigação de prompt
+  injection); o sistema não executa acções com base na resposta — só a mostra.
+- Quota: `ai_usage_events` por organização/mês; falhas do fornecedor não contam.
+- Dados enviados ao fornecedor: perfil da organização (nome, país, tipo, sectores, descrição) e a oportunidade.
+  Nenhum dado pessoal de utilizadores é enviado.
