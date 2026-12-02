@@ -5,7 +5,7 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom'
-import { useRef, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { AuthProvider, useAuth } from './lib/auth'
 import { Layout } from './components/Layout'
 import { Loading } from './components/ui'
@@ -31,11 +31,20 @@ function RequireAuth({ children }: { children: ReactNode }) {
  * after a successful submit the page itself decides where to go next. */
 function PublicOnly({ children }: { children: ReactNode }) {
   const { me, loading } = useAuth()
-  const signedInOnArrival = useRef<boolean | null>(null)
   if (loading) return <Loading />
-  if (signedInOnArrival.current === null)
-    signedInOnArrival.current = me !== null
-  if (signedInOnArrival.current) return <Navigate to="/" replace />
+  return <ArrivalGate signedIn={me !== null}>{children}</ArrivalGate>
+}
+
+/** Captures the sign-in state at mount time only. */
+function ArrivalGate({
+  signedIn,
+  children,
+}: {
+  signedIn: boolean
+  children: ReactNode
+}) {
+  const [signedInOnArrival] = useState(signedIn)
+  if (signedInOnArrival) return <Navigate to="/" replace />
   return children
 }
 
