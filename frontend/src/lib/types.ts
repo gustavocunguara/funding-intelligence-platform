@@ -38,6 +38,10 @@ export interface Invitation {
   email: string
   role: Role
   created_at: string
+  expires_at: string
+}
+export interface InvitationCreated extends Invitation {
+  token: string
 }
 export interface Opportunity {
   id: string

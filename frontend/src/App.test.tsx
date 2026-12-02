@@ -117,4 +117,39 @@ describe('App', () => {
       screen.queryByRole('link', { name: 'Admin' }),
     ).not.toBeInTheDocument()
   })
+
+  it('registers through an invitation link without creating an organization', async () => {
+    let loggedIn = false
+    const calls = mockApi({
+      'GET /api/taxonomy': taxonomy,
+      'GET /api/auth/me': () =>
+        loggedIn ? me : new Response('{"detail":"x"}', { status: 401 }),
+      'POST /api/auth/register': () => {
+        loggedIn = true
+        return me
+      },
+      'GET /api/dashboard': dashboard,
+    })
+    window.history.pushState({}, '', '/register?invite=tok-123')
+    render(<App />)
+    expect(
+      await screen.findByRole('heading', { name: 'Criar conta' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByLabelText('Nome da organização'),
+    ).not.toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Nome completo'), 'Ana Silva')
+    await userEvent.type(screen.getByLabelText('Email'), 'a@x.org')
+    await userEvent.type(
+      screen.getByLabelText(/Palavra-passe/),
+      'senha-segura-123',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+    await screen.findByText('Fundo Saúde Comunitária')
+    const reg = calls.find((c) => c.key === 'POST /api/auth/register')
+    expect(JSON.parse(String(reg?.init?.body))).toMatchObject({
+      invitation_token: 'tok-123',
+      organization_name: null,
+    })
+  })
 })

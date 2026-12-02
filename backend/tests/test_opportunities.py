@@ -139,3 +139,11 @@ def test_csv_import(superuser_client: TestClient) -> None:
     assert body["created"] == 1 and len(body["errors"]) == 1
     opps = superuser_client.get("/api/admin/opportunities").json()
     assert opps[0]["countries"] == ["AO", "MZ"]
+    # Re-importing the same file does not duplicate the catalog.
+    again = superuser_client.post(
+        "/api/admin/opportunities-import",
+        files={"file": ("ops.csv", io.BytesIO(csv_text.encode()), "text/csv")},
+    ).json()
+    assert again["created"] == 0
+    assert any("já existe" in e for e in again["errors"])
+    assert superuser_client.get("/api/admin/stats").json()["opportunities"] == 1

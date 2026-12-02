@@ -52,6 +52,7 @@ pip install -e ".[dev]"
 alembic upgrade head
 uvicorn app.main:app --reload        # http://localhost:8000/api/docs
 python -m app.cli create-superuser --email admin@exemplo.org   # administrador da plataforma
+python -m app.cli reset-password --email pessoa@exemplo.org     # repor palavra-passe
 ```
 
 **Sem Docker — frontend:**

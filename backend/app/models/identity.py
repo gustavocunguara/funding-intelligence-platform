@@ -61,7 +61,10 @@ class Membership(IdMixin, TimestampMixin, TenantMixin, Base):
 
 
 class Invitation(IdMixin, TimestampMixin, TenantMixin, Base):
-    """Pending invite: when a user with this email registers or logs in, they join the org."""
+    """Pending invite. Accepting requires the secret link token AND an account with this email.
+
+    Only the SHA-256 of the token is stored; the token itself is shown once to the inviter.
+    """
 
     __tablename__ = "invitations"
     __table_args__ = (UniqueConstraint("organization_id", "email"),)
@@ -71,3 +74,5 @@ class Invitation(IdMixin, TimestampMixin, TenantMixin, Base):
     invited_by_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("users.id", ondelete="SET NULL")
     )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
